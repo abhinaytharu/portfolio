@@ -22,7 +22,7 @@
   },
   "scripts": {
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d build --branch gh-pages --message 'update' --remote origin",
+    "deploy": "gh-pages -d build --branch gh-pages --repo https://github.com/abhinaytharu/portfolio.git",
     "start": "react-scripts start",
     "dev": "react-scripts start",
     "build": "react-scripts build",
@@ -48,6 +48,6 @@
     ]
   },
   "devDependencies": {
-    "gh-pages": "^6.3.0"
+    "gh-pages": "^5.0.0"
   }
 }
