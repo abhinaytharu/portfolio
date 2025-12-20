@@ -1,228 +1,226 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
+import { motion, AnimatePresence } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBars, faTimes } from '@fortawesome/free-solid-svg-icons';
 
-const Nav = styled.nav`
+const Nav = styled(motion.nav)`
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.4s ease;
-  
+  height: 80px;
+  display: flex;
+  align-items: center;
+  transition: var(--transition-smooth);
+  border-bottom: 1px solid transparent;
+
   &.scrolled {
-    background: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    height: 70px;
+    background: rgba(10, 10, 18, 0.75);
+    backdrop-filter: blur(12px);
+    border-color: var(--border-light);
   }
 `;
 
 const NavContainer = styled.div`
   max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 2rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 70px;
 `;
 
 const Logo = styled.div`
+  font-family: 'Outfit', sans-serif;
   font-size: 1.5rem;
-  font-weight: 700;
-  color: white;
+  font-weight: 800;
   cursor: pointer;
-  transition: all 0.4s ease;
-  
-  &:hover {
-    transform: scale(1.05);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  span {
+    color: var(--primary);
   }
 `;
 
 const NavLinks = styled.div`
   display: flex;
-  gap: 2rem;
-  
-  @media (max-width: 768px) {
+  gap: 2.5rem;
+
+  @media (max-width: 868px) {
     display: none;
   }
 `;
 
 const NavLink = styled.a`
-  color: white;
-  text-decoration: none;
+  font-size: 0.95rem;
   font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: pointer;
   position: relative;
-  padding: 0.5rem 0;
-  transition: all 0.4s ease;
-  
+  transition: var(--transition-smooth);
+
   &:hover {
-    color: #ffd700;
+    color: var(--text-main);
   }
-  
+
   &::after {
     content: '';
     position: absolute;
-    bottom: 0;
+    bottom: -4px;
     left: 0;
     width: 0;
     height: 2px;
-    background: #ffd700;
-    transition: width 0.4s ease;
+    background: var(--primary);
+    transition: var(--transition-smooth);
   }
-  
+
   &:hover::after {
     width: 100%;
   }
-  
-  &.active::after {
-    width: 100%;
-  }
 `;
 
-const HamburgerButton = styled.button`
+const MenuToggle = styled.button`
   display: none;
   background: none;
   border: none;
-  color: white;
-  font-size: 1.5rem;
+  color: var(--text-main);
+  font-size: 1.25rem;
   cursor: pointer;
-  padding: 8px;
-  border-radius: 5px;
-  transition: all 0.3s ease;
-  
-  @media (max-width: 768px) {
+
+  @media (max-width: 868px) {
     display: block;
   }
-  
-  &:hover {
-    color: #ffd700;
-  }
 `;
 
-const MobileMenu = styled.div`
+const MobileMenu = styled(motion.div)`
   position: fixed;
-  top: 70px;
+  top: 0;
   left: 0;
-  right: 0;
-  background: rgba(0, 0, 0, 0.95);
-  backdrop-filter: blur(10px);
-  transform: translateY(-100%);
-  transition: transform 0.3s ease;
-  z-index: 999;
-  
-  &.open {
-    transform: translateY(0);
-  }
-  
-  @media (min-width: 769px) {
-    display: none;
-  }
+  width: 100%;
+  height: 100vh;
+  background: var(--bg-deep);
+  z-index: 2000;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
 `;
 
-const MobileNavLink = styled.a`
-  display: block;
-  color: white;
+const MobileHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4rem;
+`;
+
+const MobileLinks = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+`;
+
+const MobileLink = styled(motion.a)`
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-main);
   text-decoration: none;
-  font-weight: 500;
-  padding: 1rem 2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 0.3s ease;
-  cursor: pointer;
-  
-  &:hover {
-    background: rgba(255, 215, 0, 0.1);
-    color: #ffd700;
-  }
-  
-  &:last-child {
-    border-bottom: none;
-  }
 `;
 
 function Navigation() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-
+    const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const smoothScrollTo = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (!element) {
-      console.error('Section not found:', sectionId);
-      return;
-    }
-
-    // Use native smooth scrolling for better reliability
-    element.scrollIntoView({ 
-      behavior: 'smooth', 
-      block: 'start' 
-    });
-    
-    setIsMenuOpen(false);
-  };
-
-  const handleNavClick = (sectionId) => {
-    smoothScrollTo(sectionId);
-  };
-
-  const navItems = [
+  const items = [
     { id: 'about', label: 'About' },
-    { id: 'experience', label: 'Experience' },
+    { id: 'experience', label: 'Journey' },
     { id: 'skills', label: 'Skills' },
-    { id: 'projects', label: 'Projects' },
+    { id: 'projects', label: 'Work' },
     { id: 'contact', label: 'Contact' }
   ];
 
+  const scrollTo = (id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const offset = 80;
+      const bodyRect = document.body.getBoundingClientRect().top;
+      const elementRect = el.getBoundingClientRect().top;
+      const elementPosition = elementRect - bodyRect;
+      const offsetPosition = elementPosition - offset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    }
+    setIsOpen(false);
+  };
+
   return (
     <>
-      <Nav className={`nav-item ${isScrolled ? 'scrolled' : ''}`}>
+      <Nav className={scrolled ? 'scrolled' : ''}>
         <NavContainer>
-          <Logo onClick={() => smoothScrollTo('header')}>Portfolio</Logo>
-          
+          <Logo onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+            <span>ABHINAY</span>THARU
+          </Logo>
+
           <NavLinks>
-            {navItems.map((item) => (
-              <NavLink
-                key={item.id}
-                onClick={() => handleNavClick(item.id)}
-                className="nav-item"
-              >
+            {items.map(item => (
+              <NavLink key={item.id} onClick={() => scrollTo(item.id)}>
                 {item.label}
               </NavLink>
             ))}
           </NavLinks>
-          
-          <HamburgerButton
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle mobile menu"
-          >
-            <FontAwesomeIcon icon={isMenuOpen ? faTimes : faBars} />
-          </HamburgerButton>
+
+          <MenuToggle onClick={() => setIsOpen(true)}>
+            <FontAwesomeIcon icon={faBars} />
+          </MenuToggle>
         </NavContainer>
       </Nav>
-      
-      <MobileMenu className={isMenuOpen ? 'open' : ''}>
-        {navItems.map((item) => (
-          <MobileNavLink
-            key={item.id}
-            onClick={() => handleNavClick(item.id)}
+
+      <AnimatePresence>
+        {isOpen && (
+          <MobileMenu
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
           >
-            {item.label}
-          </MobileNavLink>
-        ))}
-      </MobileMenu>
+            <MobileHeader>
+              <Logo><span>A</span>T</Logo>
+              <MenuToggle onClick={() => setIsOpen(false)}>
+                <FontAwesomeIcon icon={faTimes} />
+              </MenuToggle>
+            </MobileHeader>
+            <MobileLinks>
+              {items.map((item, i) => (
+                <MobileLink
+                  key={item.id}
+                  onClick={() => scrollTo(item.id)}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.2 + i * 0.1 }}
+                >
+                  {item.label}
+                </MobileLink>
+              ))}
+            </MobileLinks>
+          </MobileMenu>
+        )}
+      </AnimatePresence>
     </>
   );
 }
 
-export default Navigation; 
+export default Navigation;

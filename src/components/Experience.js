@@ -1,228 +1,181 @@
 import React from 'react';
 import styled from 'styled-components';
+import { motion } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalendar, faMapMarkerAlt } from '@fortawesome/free-solid-svg-icons';
+import { faRocket, faCode, faBrain, faAtom } from '@fortawesome/free-solid-svg-icons';
 
-const ExperienceContainer = styled.div`
-  color: white;
-  max-width: 1000px;
+const Container = styled.div`
+  max-width: 900px;
   margin: 0 auto;
 `;
 
-const SectionTitle = styled.h2`
-  font-size: 2.5rem;
-  font-weight: 700;
+const Header = styled.div`
   text-align: center;
-  margin-bottom: 3rem;
-  background: linear-gradient(45deg, #ffd700, #ffed4e);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  
-  @media (max-width: 768px) {
-    font-size: 2rem;
-  }
+  margin-bottom: 5rem;
+`;
+
+const Title = styled.h2`
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+`;
+
+const Subtitle = styled.p`
+  color: var(--text-muted);
+  font-size: 1.1rem;
 `;
 
 const Timeline = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
   position: relative;
-  
+
   &::before {
     content: '';
     position: absolute;
-    left: 50%;
+    left: 40px;
     top: 0;
     bottom: 0;
     width: 2px;
-    background: rgba(255, 255, 255, 0.2);
-    transform: translateX(-50%);
-    
-    @media (max-width: 768px) {
+    background: linear-gradient(to bottom, var(--primary), var(--secondary), transparent);
+    @media (max-width: 600px) {
       left: 20px;
     }
   }
 `;
 
-const TimelineItem = styled.div`
+const Item = styled(motion.div)`
+  display: flex;
+  gap: 2rem;
   position: relative;
-  margin-bottom: 3rem;
-  display: flex;
-  align-items: center;
-  
-  &:nth-child(odd) {
-    flex-direction: row;
-    
-    @media (max-width: 768px) {
-      flex-direction: column;
-      align-items: flex-start;
-      margin-left: 40px;
-    }
-  }
-  
-  &:nth-child(even) {
-    flex-direction: row-reverse;
-    
-    @media (max-width: 768px) {
-      flex-direction: column;
-      align-items: flex-start;
-      margin-left: 40px;
-    }
+  padding-left: 80px;
+
+  @media (max-width: 600px) {
+    padding-left: 50px;
+    gap: 1rem;
   }
 `;
 
-const TimelineContent = styled.div`
-  width: 45%;
-  padding: 2rem;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 15px;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.3s ease;
-  
-  &:hover {
-    transform: translateY(-5px);
-    background: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  }
-  
-  @media (max-width: 768px) {
-    width: 100%;
-    margin-top: 1rem;
-  }
-`;
-
-const TimelineDot = styled.div`
-  width: 20px;
-  height: 20px;
-  background: linear-gradient(45deg, #ffd700, #ffed4e);
-  border-radius: 50%;
+const IconWrapper = styled.div`
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  left: 20px;
+  top: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--bg-deep);
+  border: 2px solid var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
   z-index: 2;
-  
-  @media (max-width: 768px) {
-    left: 20px;
-    transform: translate(-50%, -50%);
+  box-shadow: 0 0 20px var(--primary-glow);
+
+  @media (max-width: 600px) {
+    left: 0px;
+    width: 38px;
+    height: 38px;
   }
 `;
 
-const JobTitle = styled.h3`
-  font-size: 1.3rem;
+const ContentCard = styled.div`
+  padding: 2rem;
+  flex: 1;
+`;
+
+const DateText = styled.span`
+  font-size: 0.85rem;
   font-weight: 600;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: block;
   margin-bottom: 0.5rem;
-  color: #ffd700;
 `;
 
-const CompanyName = styled.h4`
-  font-size: 1.1rem;
+const ItemTitle = styled.h3`
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+`;
+
+const ItemSubtitle = styled.h4`
+  font-size: 1rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
   font-weight: 500;
-  margin-bottom: 1rem;
-  opacity: 0.9;
 `;
 
-const JobMeta = styled.div`
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  font-size: 0.9rem;
-  opacity: 0.7;
-  flex-wrap: wrap;
-`;
-
-const MetaItem = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-`;
-
-const JobDescription = styled.p`
+const Description = styled.p`
+  font-size: 0.95rem;
   line-height: 1.6;
-  opacity: 0.9;
-`;
-
-const SkillsList = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
-`;
-
-const SkillTag = styled.span`
-  padding: 0.25rem 0.75rem;
-  background: rgba(255, 215, 0, 0.2);
-  border: 1px solid rgba(255, 215, 0, 0.3);
-  border-radius: 20px;
-  font-size: 0.8rem;
-  color: #ffd700;
+  color: var(--text-muted);
 `;
 
 function Experience() {
-  const experiences = [
+  const milestones = [
     {
-      title: 'Senior Full Stack Developer',
-      company: 'TechCorp Inc.',
-      location: 'San Francisco, CA',
-      period: '2022 - Present',
-      description: 'Led development of scalable web applications using React, Node.js, and AWS. Managed a team of 5 developers and implemented CI/CD pipelines.',
-      skills: ['React', 'Node.js', 'AWS', 'Docker', 'MongoDB']
+      date: "2024 - Present",
+      title: "Advanced System Architecture",
+      subtitle: "Focus: AI & Low-level Systems",
+      desc: "Deep-diving into C++ memory management and building JARVIS-style voice intelligence with persistent memory.",
+      icon: faBrain
     },
     {
-      title: 'Full Stack Developer',
-      company: 'StartupXYZ',
-      location: 'New York, NY',
-      period: '2020 - 2022',
-      description: 'Built and maintained multiple client projects using modern web technologies. Collaborated with design team to implement responsive UI/UX.',
-      skills: ['React', 'Python', 'PostgreSQL', 'Redis', 'GraphQL']
+      date: "2023 - 2024",
+      title: "Full-Stack Exploration",
+      subtitle: "React & Electron Ecosystem",
+      desc: "Mastered React and Electron.js by building real-world tools like audio-streamers and interactive educational platforms.",
+      icon: faCode
     },
     {
-      title: 'Frontend Developer',
-      company: 'Digital Agency ABC',
-      location: 'Los Angeles, CA',
-      period: '2019 - 2020',
-      description: 'Developed interactive websites and web applications for various clients. Focused on creating engaging user experiences and optimizing performance.',
-      skills: ['JavaScript', 'React', 'CSS3', 'HTML5', 'Webpack']
+      date: "2022 - 2023",
+      title: "Physics & Logic Core",
+      subtitle: "NEB Level Foundations",
+      desc: "Strengthened mathematical and physical foundations, applying core principles to programming logic and system design.",
+      icon: faAtom
+    },
+    {
+      date: "2021 - 2022",
+      title: "The Genesis",
+      subtitle: "Self-Study Launch",
+      desc: "Began the journey of autonomous learning, starting with basic web technologies and hardware engineering fundamentals.",
+      icon: faRocket
     }
   ];
 
   return (
-    <ExperienceContainer>
-      <SectionTitle data-animation="fadeIn">Work Experience</SectionTitle>
-      
+    <Container>
+      <Header>
+        <Title className="accent-gradient">Learning Journey</Title>
+        <Subtitle>Evolution of my skills and experiments</Subtitle>
+      </Header>
+
       <Timeline>
-        {experiences.map((exp, index) => (
-          <TimelineItem key={index} data-animation={index % 2 === 0 ? 'slideInLeft' : 'slideInRight'}>
-            <TimelineContent>
-              <JobTitle>{exp.title}</JobTitle>
-              <CompanyName>{exp.company}</CompanyName>
-              
-              <JobMeta>
-                <MetaItem>
-                  <FontAwesomeIcon icon={faCalendar} />
-                  {exp.period}
-                </MetaItem>
-                <MetaItem>
-                  <FontAwesomeIcon icon={faMapMarkerAlt} />
-                  {exp.location}
-                </MetaItem>
-              </JobMeta>
-              
-              <JobDescription>{exp.description}</JobDescription>
-              
-              <SkillsList>
-                {exp.skills.map((skill, skillIndex) => (
-                  <SkillTag key={skillIndex}>{skill}</SkillTag>
-                ))}
-              </SkillsList>
-            </TimelineContent>
-            
-            <TimelineDot />
-          </TimelineItem>
+        {milestones.map((item, i) => (
+          <Item
+            key={i}
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            transition={{ delay: i * 0.15, duration: 0.6 }}
+            viewport={{ once: true }}
+          >
+            <IconWrapper>
+              <FontAwesomeIcon icon={item.icon} />
+            </IconWrapper>
+            <ContentCard className="glass-card">
+              <DateText>{item.date}</DateText>
+              <ItemTitle>{item.title}</ItemTitle>
+              <ItemSubtitle>{item.subtitle}</ItemSubtitle>
+              <Description>{item.desc}</Description>
+            </ContentCard>
+          </Item>
         ))}
       </Timeline>
-    </ExperienceContainer>
+    </Container>
   );
 }
 
-export default Experience; 
+export default Experience;

@@ -1,258 +1,238 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import styled from 'styled-components';
+import { motion } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCode, faPalette, faDatabase, faTools } from '@fortawesome/free-solid-svg-icons';
+import { faCode, faPalette, faDatabase } from '@fortawesome/free-solid-svg-icons';
 
-const SkillsContainer = styled.div`
-  color: white;
-  max-width: 1000px;
+const Container = styled.div`
+  max-width: 1100px;
   margin: 0 auto;
 `;
 
-const SectionTitle = styled.h2`
-  font-size: 2.5rem;
-  font-weight: 700;
+const Header = styled.div`
   text-align: center;
-  margin-bottom: 3rem;
-  background: linear-gradient(45deg, #ffd700, #ffed4e);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  
-  @media (max-width: 768px) {
-    font-size: 2rem;
-  }
+  margin-bottom: 4rem;
 `;
 
-const SkillsGrid = styled.div`
+const Title = styled.h2`
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+`;
+
+const Subtitle = styled.p`
+  color: var(--text-muted);
+  font-size: 1.1rem;
+`;
+
+const Grid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 2rem;
-  margin-bottom: 3rem;
+  margin-bottom: 4rem;
 `;
 
-const SkillCategory = styled.div`
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 15px;
+const CategoryCard = styled(motion.div)`
   padding: 2rem;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.4s ease;
-  
-  &:hover {
-    transform: translateY(-5px);
-    background: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 `;
 
 const CategoryHeader = styled.div`
   display: flex;
   align-items: center;
-  margin-bottom: 1.5rem;
+  gap: 1rem;
 `;
 
-const CategoryIcon = styled.div`
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: linear-gradient(45deg, #ffd700, #ffed4e);
+const IconBox = styled.div`
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  background: var(--primary-glow);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 1rem;
-  color: #333;
+  color: var(--primary);
   font-size: 1.2rem;
 `;
 
 const CategoryTitle = styled.h3`
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  margin: 0;
 `;
 
 const SkillList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
 `;
 
-const SkillItem = styled.div`
+const SkillItem = styled.div``;
+
+const SkillInfo = styled.div`
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
 `;
 
 const SkillName = styled.span`
   font-weight: 500;
-  flex: 1;
 `;
 
-const SkillLevel = styled.div`
-  width: 100px;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+const SkillPercent = styled.span`
+  color: var(--text-muted);
+`;
+
+const ProgressBar = styled.div`
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
   overflow: hidden;
-  position: relative;
 `;
 
-const SkillFill = styled.div`
+const ProgressFill = styled(motion.div)`
   height: 100%;
-  background: linear-gradient(45deg, #ffd700, #ffed4e);
-  border-radius: 4px;
-  width: ${props => props.level}%;
-  transform: translateX(-100%);
-  transition: transform 2s ease-out;
-  
-  &.animate {
-    transform: translateX(0);
-  }
+  background: linear-gradient(to right, var(--primary), var(--secondary));
+  border-radius: 10px;
 `;
 
-const AdditionalSkills = styled.div`
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 15px;
-  padding: 2rem;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-`;
-
-const AdditionalTitle = styled.h3`
-  font-size: 1.3rem;
-  font-weight: 600;
-  margin-bottom: 1.5rem;
+const TagCloud = styled.div`
+  padding: 2.5rem;
   text-align: center;
 `;
 
-const SkillsTags = styled.div`
+const TagTitle = styled.h3`
+  font-size: 1.3rem;
+  margin-bottom: 1.5rem;
+`;
+
+const Tags = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
   justify-content: center;
 `;
 
-const SkillTag = styled.span`
-  padding: 0.5rem 1rem;
-  background: rgba(255, 215, 0, 0.2);
-  border: 1px solid rgba(255, 215, 0, 0.3);
-  border-radius: 25px;
+const Tag = styled(motion.span)`
+  padding: 8px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
   font-size: 0.9rem;
-  color: #ffd700;
-  transition: all 0.4s ease;
-  
+  color: var(--text-muted);
+  transition: var(--transition-smooth);
+
   &:hover {
-    background: rgba(255, 215, 0, 0.3);
-    transform: translateY(-3px);
+    border-color: var(--primary);
+    color: var(--text-main);
+    background: var(--primary-glow);
   }
 `;
 
 function Skills() {
-  const skillCategories = [
+  const categories = [
     {
-      title: 'Programming Languages',
+      title: 'Languages',
       icon: faCode,
       skills: [
         { name: 'C/C++', level: 85 },
         { name: 'JavaScript', level: 90 },
         { name: 'TypeScript', level: 80 },
-        { name: 'Python', level: 70 },
-        { name: 'HTML/CSS', level: 95 }
+        { name: 'Python', level: 70 }
       ]
     },
     {
-      title: 'Web Development',
+      title: 'Web Tech',
       icon: faDatabase,
       skills: [
         { name: 'React', level: 85 },
+        { name: 'Node.js', level: 75 },
         { name: 'Tailwind CSS', level: 90 },
-        { name: 'Electron.js', level: 80 },
-        { name: 'Git', level: 85 },
-        { name: 'VS Code', level: 95 }
+        { name: 'Electron.js', level: 80 }
       ]
     },
     {
-      title: 'AI & Development',
+      title: 'Specialized',
       icon: faPalette,
       skills: [
-        { name: 'Voice Chatbots', level: 80 },
-        { name: 'Rule-based Systems', level: 85 },
-        { name: 'Memory Features', level: 75 },
+        { name: 'Voice Systems', level: 85 },
         { name: 'AI Integration', level: 80 },
-        { name: 'System Design', level: 75 }
-      ]
-    },
-    {
-      title: 'Tools & Platforms',
-      icon: faTools,
-      skills: [
-        { name: 'Linux (Lubuntu)', level: 85 },
-        { name: 'Windows Optimization', level: 90 },
-        { name: 'Figma', level: 70 },
-        { name: 'YouTube Content', level: 80 },
-        { name: 'Hardware Engineering', level: 75 }
+        { name: 'System Design', level: 75 },
+        { name: 'Hardware', level: 70 }
       ]
     }
   ];
 
-  const additionalSkills = [
-    'Physics & Mathematics', 'NEB Level Physics', 'Electromagnetism', 'Vectors & Rotation',
-    'General Practitioner (GP)', 'Deep AI Systems', 'JARVIS-style Intelligence',
-    'PC Building', 'Storytelling', 'Cinematic Tech', 'YouTube Shorts',
-    'Self-Study', 'Problem Solving', 'Creative Thinking'
+  const extras = [
+    'Physics', 'Mathematics', 'NEB Core', 'Linux', 'Git', 'Figma',
+    'Storytelling', 'Video Editing', 'PC Building', 'UI Design'
   ];
 
-  useEffect(() => {
-    // Animate skill bars when component mounts with increased delay
-    const skillFills = document.querySelectorAll('.skill-fill');
-    skillFills.forEach((fill, index) => {
-      setTimeout(() => {
-        fill.classList.add('animate');
-      }, index * 150); // Increased delay for smoother animation
-    });
-  }, []);
-
   return (
-    <SkillsContainer>
-      <SectionTitle data-animation="fadeIn">Skills & Expertise</SectionTitle>
-      
-      <SkillsGrid>
-        {skillCategories.map((category, index) => (
-          <SkillCategory key={index} data-animation="scaleIn">
+    <Container>
+      <Header>
+        <Title className="accent-gradient">Skills & Expertise</Title>
+        <Subtitle>Technologies I work with most frequently</Subtitle>
+      </Header>
+
+      <Grid>
+        {categories.map((cat, i) => (
+          <CategoryCard
+            key={i}
+            className="glass-card"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.1 }}
+            viewport={{ once: true }}
+          >
             <CategoryHeader>
-              <CategoryIcon>
-                <FontAwesomeIcon icon={category.icon} />
-              </CategoryIcon>
-              <CategoryTitle>{category.title}</CategoryTitle>
+              <IconBox>
+                <FontAwesomeIcon icon={cat.icon} />
+              </IconBox>
+              <CategoryTitle>{cat.title}</CategoryTitle>
             </CategoryHeader>
-            
+
             <SkillList>
-              {category.skills.map((skill, skillIndex) => (
-                <SkillItem key={skillIndex}>
-                  <SkillName>{skill.name}</SkillName>
-                  <SkillLevel>
-                    <SkillFill 
-                      level={skill.level} 
-                      className="skill-fill"
+              {cat.skills.map((skill, si) => (
+                <SkillItem key={si}>
+                  <SkillInfo>
+                    <SkillName>{skill.name}</SkillName>
+                    <SkillPercent>{skill.level}%</SkillPercent>
+                  </SkillInfo>
+                  <ProgressBar>
+                    <ProgressFill
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${skill.level}%` }}
+                      transition={{ duration: 1.5, ease: "easeOut", delay: 0.2 + (si * 0.1) }}
+                      viewport={{ once: true }}
                     />
-                  </SkillLevel>
+                  </ProgressBar>
                 </SkillItem>
               ))}
             </SkillList>
-          </SkillCategory>
+          </CategoryCard>
         ))}
-      </SkillsGrid>
-      
-      <AdditionalSkills data-animation="fadeIn">
-        <AdditionalTitle>Additional Skills & Technologies</AdditionalTitle>
-        <SkillsTags>
-          {additionalSkills.map((skill, index) => (
-            <SkillTag key={index}>{skill}</SkillTag>
+      </Grid>
+
+      <TagCloud className="glass-card">
+        <TagTitle>Additional Tools & Knowledge</TagTitle>
+        <Tags>
+          {extras.map((tag, i) => (
+            <Tag
+              key={i}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              {tag}
+            </Tag>
           ))}
-        </SkillsTags>
-      </AdditionalSkills>
-    </SkillsContainer>
+        </Tags>
+      </TagCloud>
+    </Container>
   );
 }
 
-export default Skills; 
+export default Skills;

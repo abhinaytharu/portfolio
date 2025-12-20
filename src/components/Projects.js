@@ -1,291 +1,235 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
+import { motion, AnimatePresence } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faExternalLinkAlt } from '@fortawesome/free-solid-svg-icons';
-import { faGithub as faGithubBrand } from '@fortawesome/free-brands-svg-icons';
+import { faGithub } from '@fortawesome/free-brands-svg-icons';
 
-const ProjectsContainer = styled.div`
-  color: white;
+const Container = styled.div`
   max-width: 1200px;
   margin: 0 auto;
 `;
 
-const SectionTitle = styled.h2`
-  font-size: 2.5rem;
-  font-weight: 700;
+const Header = styled.div`
   text-align: center;
-  margin-bottom: 3rem;
-  background: linear-gradient(45deg, #ffd700, #ffed4e);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  
-  @media (max-width: 768px) {
-    font-size: 2rem;
-  }
+  margin-bottom: 4rem;
 `;
 
-const FilterButtons = styled.div`
+const Title = styled.h2`
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+`;
+
+const Subtitle = styled.p`
+  color: var(--text-muted);
+  font-size: 1.1rem;
+`;
+
+const FilterWrapper = styled.div`
   display: flex;
   justify-content: center;
-  gap: 1rem;
-  margin-bottom: 3rem;
+  gap: 0.75rem;
+  margin-bottom: 4rem;
   flex-wrap: wrap;
 `;
 
-const FilterButton = styled.button`
-  padding: 0.75rem 1.5rem;
-  background: ${props => props.active ? 'linear-gradient(45deg, #ffd700, #ffed4e)' : 'rgba(255, 255, 255, 0.1)'};
-  color: ${props => props.active ? '#333' : 'white'};
-  border: 1px solid ${props => props.active ? 'transparent' : 'rgba(255, 255, 255, 0.3)'};
-  border-radius: 25px;
-  cursor: pointer;
-  transition: all 0.3s ease;
+const FilterBtn = styled.button`
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+  background: ${props => props.active ? 'var(--primary)' : 'var(--bg-surface)'};
+  color: ${props => props.active ? 'white' : 'var(--text-muted)'};
   font-weight: 500;
-  
+  cursor: pointer;
+  transition: var(--transition-smooth);
+
   &:hover {
-    transform: translateY(-2px);
-    background: ${props => props.active ? 'linear-gradient(45deg, #ffd700, #ffed4e)' : 'rgba(255, 255, 255, 0.2)'};
+    border-color: var(--primary);
+    color: var(--text-main);
   }
 `;
 
-const ProjectsGrid = styled.div`
+const Grid = styled(motion.div)`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 2rem;
-  
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
 `;
 
-const ProjectCard = styled.div`
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 15px;
+const ProjectCard = styled(motion.div)`
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.3s ease;
-  
-  &:hover {
-    transform: translateY(-10px);
-    background: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  }
+  position: relative;
 `;
 
-const ProjectImage = styled.div`
-  height: 200px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+const ImagePlaceholder = styled.div`
+  height: 180px;
+  background: var(--bg-surface);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 3rem;
-  color: white;
-  position: relative;
-  overflow: hidden;
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.3);
-  }
+  font-size: 3.5rem;
+  border-bottom: 1px solid var(--border-light);
 `;
 
-const ProjectIcon = styled.div`
-  position: relative;
-  z-index: 2;
-`;
-
-const ProjectContent = styled.div`
-  padding: 1.5rem;
+const Body = styled.div`
+  padding: 2rem;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
 `;
 
 const ProjectTitle = styled.h3`
-  font-size: 1.3rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
-  color: #ffd700;
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
 `;
 
-const ProjectDescription = styled.p`
+const Desc = styled.p`
+  color: var(--text-muted);
+  font-size: 0.95rem;
   line-height: 1.6;
-  margin-bottom: 1rem;
-  opacity: 0.9;
-`;
-
-const ProjectTech = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   margin-bottom: 1.5rem;
 `;
 
-const TechTag = styled.span`
-  padding: 0.25rem 0.75rem;
-  background: rgba(255, 215, 0, 0.2);
-  border: 1px solid rgba(255, 215, 0, 0.3);
-  border-radius: 15px;
-  font-size: 0.8rem;
-  color: #ffd700;
+const TechList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
 `;
 
-const ProjectLinks = styled.div`
+const Tech = styled.span`
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  color: var(--text-muted);
+`;
+
+const Footer = styled.div`
   display: flex;
   gap: 1rem;
+  margin-top: auto;
 `;
 
-const ProjectLink = styled.a`
-  padding: 0.5rem 1rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 20px;
-  color: white;
-  text-decoration: none;
+const Link = styled.a`
+  font-size: 0.9rem;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  transition: all 0.3s ease;
-  
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text-main);
+  font-weight: 500;
+  opacity: 0.8;
+  transition: var(--transition-smooth);
+
   &:hover {
-    background: rgba(255, 255, 255, 0.2);
-    transform: translateY(-2px);
+    opacity: 1;
+    color: var(--primary);
   }
 `;
 
 function Projects() {
-  const [activeFilter, setActiveFilter] = useState('all');
+  const [filter, setFilter] = useState('all');
+
+  const categories = [
+    { id: 'all', label: 'All' },
+    { id: 'web', label: 'Web' },
+    { id: 'ai', label: 'AI & Bots' },
+    { id: 'desktop', label: 'Desktop' }
+  ];
 
   const projects = [
     {
       id: 1,
       title: 'BabyBot Voice Assistant',
-      description: 'A smart voice-based AI assistant with learning and persistent memory capabilities. Features natural language processing, voice recognition, and adaptive learning algorithms.',
-      category: 'ai',
-      technologies: ['Python', 'AI/ML', 'Voice Recognition', 'Memory Systems', 'Natural Language'],
-      github: 'https://github.com/abhinaytharu',
-      live: 'https://github.com/abhinaytharu',
+      desc: 'Self-learning AI voice assistant with persistent memory and adaptive NLP capabilities.',
+      cat: 'ai',
+      tech: ['Python', 'NLP', 'TensorFlow', 'PyAudio'],
       icon: '🤖'
     },
     {
       id: 2,
-      title: 'HTML Elements Showcase',
-      description: 'An interactive class 11 project demonstrating all HTML tags and their real use cases. Educational tool for learning web development fundamentals.',
-      category: 'web',
-      technologies: ['HTML', 'CSS', 'JavaScript', 'Education', 'Interactive'],
-      github: 'https://github.com/abhinaytharu',
-      live: 'https://github.com/abhinaytharu',
-      icon: '📚'
+      title: 'Cosmic Portfolio',
+      desc: 'A high-performance cinematic portfolio with Framer Motion and modern glassmorphism.',
+      cat: 'web',
+      tech: ['React', 'Framer Motion', 'Styled Components'],
+      icon: '🌌'
     },
     {
       id: 3,
-      title: 'Smart Audio-Only YouTube App',
-      description: 'A wrapper for YouTube that streams only audio for personal use. Optimized for background listening and reduced bandwidth consumption.',
-      category: 'desktop',
-      technologies: ['Electron.js', 'TypeScript', 'YouTube API', 'Audio Processing', 'Desktop App'],
-      github: 'https://github.com/abhinaytharu',
-      live: 'https://github.com/abhinaytharu',
+      title: 'Smart Audio YT',
+      desc: 'Desktop wrapper for YouTube focused on audio-only streaming and background play.',
+      cat: 'desktop',
+      tech: ['Electron', 'TypeScript', 'YouTube Core'],
       icon: '🎵'
     },
     {
       id: 4,
-      title: 'Custom Portfolio Site',
-      description: 'Vibe-coded portfolio with storytelling, personal branding, and AI integration. Features smooth animations and modern design principles.',
-      category: 'web',
-      technologies: ['React', 'Styled Components', 'Anime.js', 'AI Integration', 'Storytelling'],
-      github: 'https://github.com/abhinaytharu',
-      live: 'https://github.com/abhinaytharu',
-      icon: '🎨'
-    },
-    {
-      id: 5,
-      title: 'Physics & Math Learning Tools',
-      description: 'Educational tools and resources for NEB level physics and mathematics, focusing on vectors, rotation, and electromagnetism concepts.',
-      category: 'education',
-      technologies: ['Mathematics', 'Physics', 'Education', 'Interactive Learning', 'NEB Level'],
-      github: 'https://github.com/abhinaytharu',
-      live: 'https://github.com/abhinaytharu',
+      title: 'HTML Physics Labs',
+      desc: 'Interactive education tool for demonstrating complex physics concepts like electromagnetism.',
+      cat: 'web',
+      tech: ['HTML5', 'Canvas', 'JavaScript'],
       icon: '⚡'
-    },
-    {
-      id: 6,
-      title: 'YouTube Content Creation',
-      description: 'Original YouTube content using AI, storytelling, and cinematics without showing face. Focus on educational and entertainment value.',
-      category: 'content',
-      technologies: ['AI', 'Storytelling', 'Cinematics', 'YouTube', 'Content Creation'],
-      github: 'https://github.com/abhinaytharu',
-      live: 'https://youtube.com/@eliteabhinay',
-      icon: '📹'
     }
   ];
 
-  const filters = [
-    { id: 'all', label: 'All Projects' },
-    { id: 'web', label: 'Web Development' },
-    { id: 'ai', label: 'AI & Bots' },
-    { id: 'desktop', label: 'Desktop Apps' },
-    { id: 'education', label: 'Education' },
-    { id: 'content', label: 'Content Creation' }
-  ];
-
-  const filteredProjects = activeFilter === 'all' 
-    ? projects 
-    : projects.filter(project => project.category === activeFilter);
+  const filtered = filter === 'all' ? projects : projects.filter(p => p.cat === filter);
 
   return (
-    <ProjectsContainer>
-      <SectionTitle data-animation="fadeIn">Featured Projects</SectionTitle>
-      
-      <FilterButtons>
-        {filters.map(filter => (
-          <FilterButton
-            key={filter.id}
-            active={activeFilter === filter.id}
-            onClick={() => setActiveFilter(filter.id)}
+    <Container>
+      <Header>
+        <Title className="accent-gradient">Featured Work</Title>
+        <Subtitle>Selection of my favorite experiments and projects</Subtitle>
+      </Header>
+
+      <FilterWrapper>
+        {categories.map(c => (
+          <FilterBtn
+            key={c.id}
+            active={filter === c.id}
+            onClick={() => setFilter(c.id)}
           >
-            {filter.label}
-          </FilterButton>
+            {c.label}
+          </FilterBtn>
         ))}
-      </FilterButtons>
-      
-      <ProjectsGrid>
-        {filteredProjects.map((project, index) => (
-          <ProjectCard key={project.id} data-animation="scaleIn">
-            <ProjectImage>
-              <ProjectIcon>{project.icon}</ProjectIcon>
-            </ProjectImage>
-            
-            <ProjectContent>
-              <ProjectTitle>{project.title}</ProjectTitle>
-              <ProjectDescription>{project.description}</ProjectDescription>
-              
-              <ProjectTech>
-                {project.technologies.map((tech, techIndex) => (
-                  <TechTag key={techIndex}>{tech}</TechTag>
-                ))}
-              </ProjectTech>
-              
-              <ProjectLinks>
-                <ProjectLink href={project.github} target="_blank" rel="noopener noreferrer">
-                  <FontAwesomeIcon icon={faGithubBrand} />
-                  Code
-                </ProjectLink>
-                <ProjectLink href={project.live} target="_blank" rel="noopener noreferrer">
-                  <FontAwesomeIcon icon={faExternalLinkAlt} />
-                  Live Demo
-                </ProjectLink>
-              </ProjectLinks>
-            </ProjectContent>
-          </ProjectCard>
-        ))}
-      </ProjectsGrid>
-    </ProjectsContainer>
+      </FilterWrapper>
+
+      <Grid layout>
+        <AnimatePresence mode="popLayout">
+          {filtered.map(p => (
+            <ProjectCard
+              key={p.id}
+              layout
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.4 }}
+              className="glass-card"
+            >
+              <ImagePlaceholder>
+                <motion.div whileHover={{ scale: 1.2, rotate: 10 }}>{p.icon}</motion.div>
+              </ImagePlaceholder>
+              <Body>
+                <ProjectTitle>{p.title}</ProjectTitle>
+                <Desc>{p.desc}</Desc>
+                <TechList>
+                  {p.tech.map((t, i) => <Tech key={i}>{t}</Tech>)}
+                </TechList>
+                <Footer>
+                  <Link href="#"><FontAwesomeIcon icon={faGithub} /> Code</Link>
+                  <Link href="#"><FontAwesomeIcon icon={faExternalLinkAlt} /> Demo</Link>
+                </Footer>
+              </Body>
+            </ProjectCard>
+          ))}
+        </AnimatePresence>
+      </Grid>
+    </Container>
   );
 }
 
-export default Projects; 
+export default Projects;
