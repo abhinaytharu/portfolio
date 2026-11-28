@@ -1,4 +1,4 @@
-"use strict";(self.webpackChunkanimated_resume=self.webpackChunkanimated_resume||[]).push([[513],{513:(e,t,i)=>{i.r(t),i.d(t,{default:()=>v});i(43);var n=i(464),a=i(487),r=i(910),o=i(929),s=i(579);const l=n.Ay.div`
+"use strict";(self.webpackChunkanimated_resume=self.webpackChunkanimated_resume||[]).push([[513],{4513:(e,t,i)=>{i.r(t),i.d(t,{default:()=>v});i(5043);var n=i(5464),a=i(7041),r=i(3910),o=i(7929),s=i(579);const l=n.Ay.div`
   max-width: 900px;
   margin: 0 auto;
 `,d=n.Ay.div`
@@ -85,4 +85,4 @@
   line-height: 1.6;
   color: var(--text-muted);
 `;const v=function(){const e=[{date:"2024 - Present",title:"Advanced System Architecture",subtitle:"Focus: AI & Low-level Systems",desc:"Deep-diving into C++ memory management and building JARVIS-style voice intelligence with persistent memory.",icon:o.GQu},{date:"2023 - 2024",title:"Full-Stack Exploration",subtitle:"React & Electron Ecosystem",desc:"Mastered React and Electron.js by building real-world tools like audio-streamers and interactive educational platforms.",icon:o.jTw},{date:"2022 - 2023",title:"Physics & Logic Core",subtitle:"NEB Level Foundations",desc:"Strengthened mathematical and physical foundations, applying core principles to programming logic and system design.",icon:o.RSf},{date:"2021 - 2022",title:"The Genesis",subtitle:"Self-Study Launch",desc:"Began the journey of autonomous learning, starting with basic web technologies and hardware engineering fundamentals.",icon:o.KMJ}];return(0,s.jsxs)(l,{children:[(0,s.jsxs)(d,{children:[(0,s.jsx)(c,{className:"accent-gradient",children:"Learning Journey"}),(0,s.jsx)(m,{children:"Evolution of my skills and experiments"})]}),(0,s.jsx)(p,{children:e.map((e,t)=>(0,s.jsxs)(x,{initial:{opacity:0,x:-30},whileInView:{opacity:1,x:0},transition:{delay:.15*t,duration:.6},viewport:{once:!0},children:[(0,s.jsx)(g,{children:(0,s.jsx)(r.g,{icon:e.icon})}),(0,s.jsxs)(h,{className:"glass-card",children:[(0,s.jsx)(u,{children:e.date}),(0,s.jsx)(y,{children:e.title}),(0,s.jsx)(f,{children:e.subtitle}),(0,s.jsx)(b,{children:e.desc})]})]},t))})]})}}}]);
-//# sourceMappingURL=513.c20aa178.chunk.js.map
+//# sourceMappingURL=513.7c579d04.chunk.js.map
