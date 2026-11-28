@@ -89,7 +89,7 @@ const IconButton = styled(motion.a)`
   }
 `;
 
-const ScrollDown = styled(motion.div)`
+const ScrollDown = styled(motion.button)`
   position: absolute;
   bottom: 40px;
   display: flex;
@@ -99,6 +99,9 @@ const ScrollDown = styled(motion.div)`
   color: var(--text-muted);
   font-size: 0.9rem;
   cursor: pointer;
+  background: none;
+  border: none;
+  font-family: inherit;
 
   &:hover {
     color: var(--primary);
@@ -124,13 +127,6 @@ function Header() {
       y: 0,
       transition: { duration: 0.8, ease: "easeOut" }
     }
-  };
-
-  const downloadResume = () => {
-    const link = document.createElement('a');
-    link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(`Abhinay - Self-Learner & Developer Resume`);
-    link.download = 'Abhinay_Resume.txt';
-    link.click();
   };
 
   const scrollToAbout = () => {
@@ -161,29 +157,35 @@ function Header() {
         </Description>
 
         <CTAContainer variants={itemVariants}>
-          <button className="btn-premium btn-primary" onClick={downloadResume}>
+          <a
+            className="btn-premium btn-primary"
+            href={`${process.env.PUBLIC_URL}/resume.pdf`}
+            download="Abhinay_Tharu_Resume.pdf"
+          >
             <FontAwesomeIcon icon={faDownload} />
             Download Resume
-          </button>
+          </a>
           <button className="btn-premium btn-secondary" onClick={scrollToAbout}>
             Explore My Work
           </button>
         </CTAContainer>
 
         <SocialContainer variants={itemVariants}>
-          <IconButton href="https://github.com/abhinaytharu" target="_blank">
+          <IconButton href="https://github.com/abhinaytharu" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
             <FontAwesomeIcon icon={faGithub} />
           </IconButton>
-          <IconButton href="https://youtube.com/@eliteabhinay" target="_blank">
+          <IconButton href="https://youtube.com/@eliteabhinay" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
             <FontAwesomeIcon icon={faYoutube} />
           </IconButton>
-          <IconButton href="mailto:abhinaytharu5@gmail.com">
+          <IconButton href="mailto:abhinaytharu5@gmail.com" aria-label="Email">
             <FontAwesomeIcon icon={faEnvelope} />
           </IconButton>
         </SocialContainer>
       </HeroContent>
 
       <ScrollDown
+        type="button"
+        aria-label="Scroll to about section"
         onClick={scrollToAbout}
         animate={{ y: [0, 10, 0] }}
         transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}

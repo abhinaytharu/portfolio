@@ -51,8 +51,12 @@ src/
 │   ├── Projects.js        # Dynamic work showcase with filtering
 │   └── Contact.js         # Refined communication portal
 ├── App.js                 # Main cosmos wrapper & mouse logic
+├── data/
+│   └── github.json        # Build-time snapshot of GitHub repos & languages
 ├── index.css              # Global tokens & Design System
 └── index.js               # Entry point
+scripts/
+└── sync-github.js         # Refreshes src/data/github.json from the GitHub API
 ```
 
 ## 🛠️ Customization
@@ -65,6 +69,24 @@ Update the following files with your unique data:
 - `Experience.js`: Define your learning milestones and achievements.
 - `Skills.js`: List your core and secondary technologies.
 - `Projects.js`: Showcase your experiments and professional work.
+- `Contact.js`: Update the email address used by the contact form and info panel.
+- `public/resume.pdf`: Replace with your own résumé PDF (linked by the "Download Resume" button).
+
+### Sync GitHub data
+
+The Skills languages and Projects grid are generated from a committed snapshot of your public GitHub repositories. Refresh it whenever you push new work:
+
+```bash
+npm run sync:github
+```
+
+Set `GITHUB_USERNAME` to sync a different account. If you hit the unauthenticated API rate limit, provide a token:
+
+```bash
+GITHUB_TOKEN=your_token npm run sync:github
+```
+
+The script fetches your profile, non-fork repositories, and per-repository language bytes, then writes `src/data/github.json`. No GitHub calls are made by the site at runtime.
 
 ### Adjust the Cosmos
 Modify `src/index.css` to tweak global variables:

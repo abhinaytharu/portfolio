@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faExternalLinkAlt } from '@fortawesome/free-solid-svg-icons';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
+import { faStar } from '@fortawesome/free-solid-svg-icons';
+import githubData from '../data/github.json';
 
 const Container = styled.div`
   max-width: 1200px;
@@ -38,8 +40,8 @@ const FilterBtn = styled.button`
   padding: 10px 20px;
   border-radius: 12px;
   border: 1px solid var(--border-light);
-  background: ${props => props.active ? 'var(--primary)' : 'var(--bg-surface)'};
-  color: ${props => props.active ? 'white' : 'var(--text-muted)'};
+  background: ${props => props.$active ? 'var(--primary)' : 'var(--bg-surface)'};
+  color: ${props => props.$active ? 'white' : 'var(--text-muted)'};
   font-weight: 500;
   cursor: pointer;
   transition: var(--transition-smooth);
@@ -109,6 +111,20 @@ const Tech = styled.span`
   color: var(--text-muted);
 `;
 
+const Meta = styled.div`
+  display: flex;
+  gap: 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin: -0.75rem 0 1.25rem;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+`;
+
 const Footer = styled.div`
   display: flex;
   gap: 1rem;
@@ -135,62 +151,58 @@ const Link = styled.a`
 function Projects() {
   const [filter, setFilter] = useState('all');
 
+  const languageIcons = {
+    JavaScript: '⚡',
+    TypeScript: '📘',
+    HTML: '🌐',
+    CSS: '🎨',
+    Rust: '🦀',
+    Dart: '🎯',
+    Python: '🐍',
+    'C++': '⚙️',
+    Swift: '🕊️',
+    Kotlin: '🔷',
+    Shell: '🐚'
+  };
+
   const categories = [
     { id: 'all', label: 'All' },
-    { id: 'web', label: 'Web' },
-    { id: 'ai', label: 'AI & Bots' },
-    { id: 'desktop', label: 'Desktop' }
+    ...githubData.languages.slice(0, 5).map((lang) => ({ id: lang.name, label: lang.name }))
   ];
 
-  const projects = [
-    {
-      id: 1,
-      title: 'BabyBot Voice Assistant',
-      desc: 'Self-learning AI voice assistant with persistent memory and adaptive NLP capabilities.',
-      cat: 'ai',
-      tech: ['Python', 'NLP', 'TensorFlow', 'PyAudio'],
-      icon: '🤖'
-    },
-    {
-      id: 2,
-      title: 'Cosmic Portfolio',
-      desc: 'A high-performance cinematic portfolio with Framer Motion and modern glassmorphism.',
-      cat: 'web',
-      tech: ['React', 'Framer Motion', 'Styled Components'],
-      icon: '🌌'
-    },
-    {
-      id: 3,
-      title: 'Smart Audio YT',
-      desc: 'Desktop wrapper for YouTube focused on audio-only streaming and background play.',
-      cat: 'desktop',
-      tech: ['Electron', 'TypeScript', 'YouTube Core'],
-      icon: '🎵'
-    },
-    {
-      id: 4,
-      title: 'HTML Physics Labs',
-      desc: 'Interactive education tool for demonstrating complex physics concepts like electromagnetism.',
-      cat: 'web',
-      tech: ['HTML5', 'Canvas', 'JavaScript'],
-      icon: '⚡'
-    }
-  ];
+  const projects = githubData.projects.map((repo) => ({
+    id: repo.name,
+    title: repo.name,
+    desc: repo.description || 'No description provided yet.',
+    tech: repo.languages.slice(0, 4).length ? repo.languages.slice(0, 4) : [repo.language].filter(Boolean),
+    icon: languageIcons[repo.language] || '📦',
+    stars: repo.stars,
+    updated: new Date(repo.updatedAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+    code: repo.url,
+    demo: repo.homepage || undefined
+  }));
 
-  const filtered = filter === 'all' ? projects : projects.filter(p => p.cat === filter);
+  const filtered = filter === 'all'
+    ? projects
+    : projects.filter(p => p.tech.includes(filter) || p.tech[0] === filter);
 
   return (
     <Container>
       <Header>
         <Title className="accent-gradient">Featured Work</Title>
-        <Subtitle>Selection of my favorite experiments and projects</Subtitle>
+        <Subtitle>
+          {githubData.projects.length} public repositories on GitHub
+          {' · '}{githubData.profile.followers} followers
+        </Subtitle>
       </Header>
 
       <FilterWrapper>
         {categories.map(c => (
           <FilterBtn
             key={c.id}
-            active={filter === c.id}
+            type="button"
+            $active={filter === c.id}
+            aria-pressed={filter === c.id}
             onClick={() => setFilter(c.id)}
           >
             {c.label}
@@ -216,12 +228,22 @@ function Projects() {
               <Body>
                 <ProjectTitle>{p.title}</ProjectTitle>
                 <Desc>{p.desc}</Desc>
+                <Meta>
+                  <span><FontAwesomeIcon icon={faStar} /> {p.stars}</span>
+                  <span>Updated {p.updated}</span>
+                </Meta>
                 <TechList>
                   {p.tech.map((t, i) => <Tech key={i}>{t}</Tech>)}
                 </TechList>
                 <Footer>
-                  <Link href="#"><FontAwesomeIcon icon={faGithub} /> Code</Link>
-                  <Link href="#"><FontAwesomeIcon icon={faExternalLinkAlt} /> Demo</Link>
+                  <Link href={p.code} target="_blank" rel="noopener noreferrer" aria-label={`Source code for ${p.title}`}>
+                    <FontAwesomeIcon icon={faGithub} /> Code
+                  </Link>
+                  {p.demo && (
+                    <Link href={p.demo} target="_blank" rel="noopener noreferrer" aria-label={`Live demo of ${p.title}`}>
+                      <FontAwesomeIcon icon={faExternalLinkAlt} /> Demo
+                    </Link>
+                  )}
                 </Footer>
               </Body>
             </ProjectCard>

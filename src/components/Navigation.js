@@ -34,7 +34,7 @@ const NavContainer = styled.div`
   align-items: center;
 `;
 
-const Logo = styled.div`
+const Logo = styled.a`
   font-family: 'Outfit', sans-serif;
   font-size: 1.5rem;
   font-weight: 800;
@@ -42,6 +42,8 @@ const Logo = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
+  color: var(--text-main);
+  text-decoration: none;
 
   span {
     color: var(--primary);
@@ -119,7 +121,7 @@ const MobileHeader = styled.div`
   margin-bottom: 4rem;
 `;
 
-const MobileLinks = styled.div`
+const MobileLinks = styled.nav`
   display: flex;
   flex-direction: column;
   gap: 2rem;
@@ -138,9 +140,26 @@ function Navigation() {
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   const items = [
     { id: 'about', label: 'About' },
@@ -150,7 +169,8 @@ function Navigation() {
     { id: 'contact', label: 'Contact' }
   ];
 
-  const scrollTo = (id) => {
+  const scrollTo = (id, e) => {
+    e.preventDefault();
     const el = document.getElementById(id);
     if (el) {
       const offset = 80;
@@ -169,21 +189,27 @@ function Navigation() {
 
   return (
     <>
-      <Nav className={scrolled ? 'scrolled' : ''}>
+      <Nav className={scrolled ? 'scrolled' : ''} aria-label="Main navigation">
         <NavContainer>
-          <Logo onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          <Logo href="#header" aria-label="Abhinay Tharu - back to top">
             <span>ABHINAY</span>THARU
           </Logo>
 
           <NavLinks>
             {items.map(item => (
-              <NavLink key={item.id} onClick={() => scrollTo(item.id)}>
+              <NavLink key={item.id} href={`#${item.id}`} onClick={(e) => scrollTo(item.id, e)}>
                 {item.label}
               </NavLink>
             ))}
           </NavLinks>
 
-          <MenuToggle onClick={() => setIsOpen(true)}>
+          <MenuToggle
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded={isOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setIsOpen(true)}
+          >
             <FontAwesomeIcon icon={faBars} />
           </MenuToggle>
         </NavContainer>
@@ -192,22 +218,34 @@ function Navigation() {
       <AnimatePresence>
         {isOpen && (
           <MobileMenu
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
           >
             <MobileHeader>
-              <Logo><span>A</span>T</Logo>
-              <MenuToggle onClick={() => setIsOpen(false)}>
+              <Logo href="#header" onClick={() => setIsOpen(false)} aria-label="Abhinay Tharu - back to top">
+                <span>A</span>T
+              </Logo>
+              <MenuToggle
+                type="button"
+                autoFocus
+                aria-label="Close navigation menu"
+                onClick={() => setIsOpen(false)}
+              >
                 <FontAwesomeIcon icon={faTimes} />
               </MenuToggle>
             </MobileHeader>
-            <MobileLinks>
+            <MobileLinks aria-label="Mobile navigation">
               {items.map((item, i) => (
                 <MobileLink
                   key={item.id}
-                  onClick={() => scrollTo(item.id)}
+                  href={`#${item.id}`}
+                  onClick={(e) => scrollTo(item.id, e)}
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.2 + i * 0.1 }}

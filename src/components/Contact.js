@@ -131,8 +131,20 @@ function Contact() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    const data = new FormData(e.currentTarget);
+    const name = data.get('name');
+    const email = data.get('email');
+    const message = data.get('message');
+
+    const subject = encodeURIComponent(`Portfolio message from ${name}`);
+    const body = encodeURIComponent(`${message}\n\nFrom: ${name} <${email}>`);
+
+    // No backend is configured, so hand the message to the visitor's email app.
+    window.location.href = `mailto:abhinaytharu5@gmail.com?subject=${subject}&body=${body}`;
+
     setSent(true);
-    setTimeout(() => setSent(false), 3000);
+    setTimeout(() => setSent(false), 5000);
   };
 
   const contactData = [
@@ -170,27 +182,29 @@ function Contact() {
         <FormCard className="glass-card">
           <form onSubmit={handleSubmit}>
             <FormGroup>
-              <Label>Full Name</Label>
-              <Input type="text" placeholder="John Doe" required />
+              <Label htmlFor="contact-name">Full Name</Label>
+              <Input id="contact-name" name="name" type="text" placeholder="John Doe" required />
             </FormGroup>
             <FormGroup>
-              <Label>Email Address</Label>
-              <Input type="email" placeholder="john@example.com" required />
+              <Label htmlFor="contact-email">Email Address</Label>
+              <Input id="contact-email" name="email" type="email" placeholder="john@example.com" required />
             </FormGroup>
             <FormGroup>
-              <Label>Message</Label>
-              <TextArea placeholder="Tell me about your project..." required />
+              <Label htmlFor="contact-message">Message</Label>
+              <TextArea id="contact-message" name="message" placeholder="Tell me about your project..." required />
             </FormGroup>
 
             <AnimatePresence mode="wait">
               {sent ? (
                 <motion.div
+                  role="status"
+                  aria-live="polite"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   style={{ color: '#10b981', fontWeight: 600, textAlign: 'center' }}
                 >
-                  Message Sent Successfully!
+                  Your message is ready in your email app — please press Send.
                 </motion.div>
               ) : (
                 <button type="submit" className="btn-premium btn-primary" style={{ width: '100%', justifyContent: 'center' }}>

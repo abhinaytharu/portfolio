@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { motion } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCode, faPalette, faDatabase } from '@fortawesome/free-solid-svg-icons';
+import githubData from '../data/github.json';
 
 const Container = styled.div`
   max-width: 1100px;
@@ -99,6 +100,13 @@ const ProgressFill = styled(motion.div)`
   border-radius: 10px;
 `;
 
+const SyncNote = styled.p`
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin: -2rem 0 4rem;
+`;
+
 const TagCloud = styled.div`
   padding: 2.5rem;
   text-align: center;
@@ -133,16 +141,18 @@ const Tag = styled(motion.span)`
 `;
 
 function Skills() {
+  const githubLanguages = githubData.languages.slice(0, 6).map((lang) => ({
+    name: lang.name,
+    // Byte share can be tiny for auxiliary languages; keep the bar visible.
+    level: Math.max(Math.round(lang.percent), 3),
+    display: `${lang.repoCount} ${lang.repoCount === 1 ? 'repo' : 'repos'}`
+  }));
+
   const categories = [
     {
       title: 'Languages',
       icon: faCode,
-      skills: [
-        { name: 'C/C++', level: 85 },
-        { name: 'JavaScript', level: 90 },
-        { name: 'TypeScript', level: 80 },
-        { name: 'Python', level: 70 }
-      ]
+      skills: githubLanguages
     },
     {
       title: 'Web Tech',
@@ -200,7 +210,7 @@ function Skills() {
                 <SkillItem key={si}>
                   <SkillInfo>
                     <SkillName>{skill.name}</SkillName>
-                    <SkillPercent>{skill.level}%</SkillPercent>
+                    <SkillPercent>{skill.display || `${skill.level}%`}</SkillPercent>
                   </SkillInfo>
                   <ProgressBar>
                     <ProgressFill
@@ -216,6 +226,11 @@ function Skills() {
           </CategoryCard>
         ))}
       </Grid>
+
+      <SyncNote>
+        Languages above are measured from {githubData.projects.length} public GitHub repositories
+        {' · '}synced {new Date(githubData.syncedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+      </SyncNote>
 
       <TagCloud className="glass-card">
         <TagTitle>Additional Tools & Knowledge</TagTitle>

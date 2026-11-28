@@ -1,6 +1,6 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import styled from 'styled-components';
-import { motion } from 'framer-motion';
+import { motion, MotionConfig, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
 
 const Header = lazy(() => import('./components/Header'));
 const About = lazy(() => import('./components/About'));
@@ -48,92 +48,99 @@ const Cursor = styled(motion.div)`
 `;
 
 function App() {
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  // Motion values update outside React's render cycle, so mousemove events
+  // no longer re-render the whole app on every frame.
+  const cursorX = useMotionValue(-100);
+  const cursorY = useMotionValue(-100);
+  const springX = useSpring(cursorX, { damping: 30, stiffness: 250, mass: 0.5 });
+  const springY = useSpring(cursorY, { damping: 30, stiffness: 250, mass: 0.5 });
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reduceMotion) return undefined;
+
     const handleMouseMove = (e) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
+      cursorX.set(e.clientX - 10);
+      cursorY.set(e.clientY - 10);
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  }, [cursorX, cursorY, reduceMotion]);
 
   const sectionVariants = {
     hidden: { opacity: 0, y: 50 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.8, ease: "easeOut" }
+      transition: { duration: 0.8, ease: 'easeOut' }
     }
   };
 
   return (
-    <AppContainer>
-      <div className="mesh-gradient" />
-      <Cursor
-        animate={{ x: mousePos.x - 10, y: mousePos.y - 10 }}
-        transition={{ type: "spring", damping: 30, stiffness: 250, mass: 0.5 }}
-      />
+    <MotionConfig reducedMotion="user">
+      <AppContainer>
+        <div className="mesh-gradient" aria-hidden="true" />
+        {!reduceMotion && <Cursor style={{ x: springX, y: springY }} aria-hidden="true" />}
 
-      <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'white' }}>Loading Cosmic Experience...</div>}>
-        <Navigation />
-        <ContentWrapper>
-          <Header />
+        <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'white' }}>Loading Cosmic Experience...</div>}>
+          <Navigation />
+          <ContentWrapper>
+            <Header />
 
-          <Section
-            id="about"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={sectionVariants}
-          >
-            <About />
-          </Section>
+            <Section
+              id="about"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-100px' }}
+              variants={sectionVariants}
+            >
+              <About />
+            </Section>
 
-          <Section
-            id="experience"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={sectionVariants}
-          >
-            <Experience />
-          </Section>
+            <Section
+              id="experience"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-100px' }}
+              variants={sectionVariants}
+            >
+              <Experience />
+            </Section>
 
-          <Section
-            id="skills"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={sectionVariants}
-          >
-            <Skills />
-          </Section>
+            <Section
+              id="skills"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-100px' }}
+              variants={sectionVariants}
+            >
+              <Skills />
+            </Section>
 
-          <Section
-            id="projects"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={sectionVariants}
-          >
-            <Projects />
-          </Section>
+            <Section
+              id="projects"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-100px' }}
+              variants={sectionVariants}
+            >
+              <Projects />
+            </Section>
 
-
-          <Section
-            id="contact"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={sectionVariants}
-          >
-            <Contact />
-          </Section>
-        </ContentWrapper>
-      </Suspense>
-    </AppContainer>
+            <Section
+              id="contact"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-100px' }}
+              variants={sectionVariants}
+            >
+              <Contact />
+            </Section>
+          </ContentWrapper>
+        </Suspense>
+      </AppContainer>
+    </MotionConfig>
   );
 }
 
